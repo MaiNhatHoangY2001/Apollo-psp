@@ -1,0 +1,79 @@
+name: Build Apollo PSP Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - psp-nvenc-fix
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          path-type: inherit
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-cppwinrt
+            mingw-w64-ucrt-x86_64-curl-winssl
+            mingw-w64-ucrt-x86_64-MinHook
+            mingw-w64-ucrt-x86_64-miniupnpc
+            mingw-w64-ucrt-x86_64-nsis
+            mingw-w64-ucrt-x86_64-onevpl
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-opus
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-nlohmann_json
+
+      - name: Configure
+        run: |
+          node --version
+          npm --version
+          cmake -B build -G Ninja -S . \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTS=OFF \
+            -DBUILD_DOCS=OFF \
+            -DSUNSHINE_PUBLISHER_NAME=Apollo-PSP \
+            -DSUNSHINE_PUBLISHER_ISSUE_URL=https://github.com/MaiNhatHoangY2001/Apollo-psp/issues
+
+      - name: Build
+        run: cmake --build build --parallel 4
+
+      - name: Package portable ZIP
+        run: |
+          cpack -G ZIP \
+            --config build/CPackConfig.cmake \
+            -B dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Apollo-PSP-Windows
+          path: dist/*.zip
+          if-no-files-found: error
