@@ -305,7 +305,15 @@ namespace nvenc {
       case 0:
         {
           // H.264
-          enc_config.profileGUID = buffer_is_yuv444() ? NV_ENC_H264_PROFILE_HIGH_444_GUID : NV_ENC_H264_PROFILE_HIGH_GUID;
+          enc_config.profileGUID = buffer_is_yuv444()
+    ? NV_ENC_H264_PROFILE_HIGH_444_GUID
+    : config.h264_cavlc
+        ? NV_ENC_H264_PROFILE_BASELINE_GUID
+        : NV_ENC_H264_PROFILE_HIGH_GUID;
+
+if (!buffer_is_yuv444() && config.h264_cavlc) {
+    init_params.enableWeightedPrediction = 0;
+}
           auto &format_config = enc_config.encodeCodecConfig.h264Config;
           set_h264_hevc_common_format_config(format_config);
           if (config.h264_cavlc || !get_encoder_cap(NV_ENC_CAPS_SUPPORT_CABAC)) {
