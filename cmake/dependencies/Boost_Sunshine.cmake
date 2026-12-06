@@ -77,13 +77,11 @@ if(NOT Boost_FOUND)
             Boost
             URL ${BOOST_URL}
             URL_HASH ${BOOST_HASH}
-            PATCH_COMMAND sed -i
-                [=[s@/include/boost/locale" PREFIX "headers"@/include/boost" PREFIX "headers"@]=]
+            PATCH_COMMAND sed -i s@/include/boost/locale@/include/boost@
                 <SOURCE_DIR>/libs/locale/CMakeLists.txt
             OVERRIDE_FIND_PACKAGE
     )
 endif()
-
     FetchContent_MakeAvailable(Boost)
     set(FETCH_CONTENT_BOOST_USED TRUE)
 
